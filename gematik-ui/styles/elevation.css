@@ -1,0 +1,23 @@
+/*
+ * Elevation levels (provisional).
+ * The values follow the public Material 3 elevation scale and use the shadow color role
+ * of the active M3 color mode.
+ */
+:root {
+  --gem-elevation-0: none;
+  --gem-elevation-1:
+    0 1px 2px 0 color-mix(in srgb, var(--gem-m3-schemes-shadow) 30%, transparent),
+    0 1px 3px 1px color-mix(in srgb, var(--gem-m3-schemes-shadow) 15%, transparent);
+  --gem-elevation-2:
+    0 1px 2px 0 color-mix(in srgb, var(--gem-m3-schemes-shadow) 30%, transparent),
+    0 2px 6px 2px color-mix(in srgb, var(--gem-m3-schemes-shadow) 15%, transparent);
+  --gem-elevation-3:
+    0 1px 3px 0 color-mix(in srgb, var(--gem-m3-schemes-shadow) 30%, transparent),
+    0 4px 8px 3px color-mix(in srgb, var(--gem-m3-schemes-shadow) 15%, transparent);
+  --gem-elevation-4:
+    0 2px 3px 0 color-mix(in srgb, var(--gem-m3-schemes-shadow) 30%, transparent),
+    0 6px 10px 4px color-mix(in srgb, var(--gem-m3-schemes-shadow) 15%, transparent);
+  --gem-elevation-5:
+    0 4px 4px 0 color-mix(in srgb, var(--gem-m3-schemes-shadow) 30%, transparent),
+    0 8px 12px 6px color-mix(in srgb, var(--gem-m3-schemes-shadow) 15%, transparent);
+}

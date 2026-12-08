@@ -23,12 +23,21 @@ Do not publish the internal checkout or its history directly. Confirm that the
 public export and release artifacts contain no restricted data before publication.
 The export workflow must explicitly process `.githubignore`.
 
+The provisional `gematik-ui` design library has a public Material 3 base
+intended for the filtered export. Its colour scheme is generated from the published gematik
+brand colour Blau 01 (#2B6CB0). Typography, shapes and sizes use Material 3
+specification values. Figma-derived design data in `gematik-ui/internal/`
+remains excluded at the design team's request while the design is unfinished. The exported frontend therefore
+installs and builds with the public base. Internal builds layer the original
+design tokens over the same names in separate output directories. The public ISM profile selects synthetic
+data only.
+
 Fictional countries use generated flag images. Real countries prefer emoji flags,
 with MIT-licensed [flag-icons](https://github.com/lipis/flag-icons) SVGs as a
 automatic fallback. Dataset selection and flag configuration are described in
 [the frontend README](frontend/README.md).
-Rights and attribution requirements for the remaining third-party assets,
-including logos, must still be confirmed before publication.
+The MyHealth@EU and gematik portal logos may be used and published with the portal.
+Rights and attribution requirements for other third-party assets remain unchanged.
 
 ## Getting started
 
@@ -61,6 +70,8 @@ npm --prefix frontend start
 ```
 
 The frontend is available at `http://localhost:4200`.
+All start variants, including internal data and watermark logos, are listed in
+[the frontend README](frontend/README.md#startvarianten).
 
 The public ISM demonstration uses synthetic examples without access to internal
 data. The internal dataset requires authorized access and must remain excluded

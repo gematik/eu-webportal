@@ -19,8 +19,23 @@
  * by gematik, find details in the "Readme" file.
  */
 
+import { InjectionToken } from '@angular/core';
 import type { FlagDisplay } from '../web-components/ism-patient-search/flag-display';
 
-export const webappSettings: Readonly<{ flagDisplay: FlagDisplay }> = {
-  flagDisplay: 'auto',
-};
+type LogoPlacement = 'header' | 'watermark-center' | 'watermark-right';
+
+/**
+ * Set by the watermark start configurations in angular.json. Other builds do not
+ * define it, so typeof avoids a ReferenceError and keeps the default below.
+ */
+declare const PORTAL_LOGO_PLACEMENT: LogoPlacement | undefined;
+
+export const webappSettings: Readonly<{ flagDisplay: FlagDisplay; logoPlacement: LogoPlacement }> =
+  {
+    flagDisplay: 'auto',
+    logoPlacement: typeof PORTAL_LOGO_PLACEMENT === 'undefined' ? 'header' : PORTAL_LOGO_PLACEMENT,
+  };
+
+export const WEBAPP_SETTINGS = new InjectionToken('webappSettings', {
+  factory: () => webappSettings,
+});

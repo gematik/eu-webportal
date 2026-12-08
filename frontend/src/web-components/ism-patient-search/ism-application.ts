@@ -52,15 +52,10 @@ export class IsmApplication extends LitElement {
       }
       h1 {
         margin: 0;
-        color: var(--ism-primary);
-        font-size: 2rem;
-        line-height: 1.25;
-        font-weight: 750;
       }
       .subtitle {
         margin: 0.5rem 0 0;
-        color: var(--ism-primary);
-        font-size: 1.25rem;
+        color: var(--gem-m3-schemes-on-surface-variant);
       }
       .search-heading {
         display: flex;
@@ -74,9 +69,9 @@ export class IsmApplication extends LitElement {
         flex-shrink: 0;
         width: 2.5rem;
         height: 2.5rem;
-        border-radius: 50%;
-        background: var(--ism-primary);
-        color: var(--ism-accent);
+        border-radius: var(--gem-shape-corner-full);
+        background: var(--gem-m3-schemes-primary-container);
+        color: var(--gem-m3-schemes-on-primary-container);
       }
       .search-icon svg {
         width: 1.5rem;
@@ -84,37 +79,25 @@ export class IsmApplication extends LitElement {
       }
       h2 {
         margin: 0;
-        color: var(--ism-primary);
-        font-size: 1rem;
-        font-weight: 600;
       }
       .search-heading p {
         margin: 0.25rem 0 0;
-        font-size: 0.875rem;
+        color: var(--gem-m3-schemes-on-surface-variant);
       }
-      ul {
-        display: grid;
-        gap: 0.25rem;
-        padding: 0;
-        list-style: none;
+      .country-field {
+        margin-top: 2rem;
+      }
+      details {
+        position: relative;
+      }
+      .gem-menu {
+        position: absolute;
+        z-index: 2;
+        top: 100%;
+        inset-inline: 0;
         max-height: 18rem;
         overflow: auto;
-        margin: 0.25rem 0 0;
-        background: var(--ism-surface);
-        border: 1px solid var(--ism-border);
-        border-radius: 0.25rem;
-      }
-      li button {
-        display: flex;
-        align-items: center;
-        gap: 0.75rem;
-        width: 100%;
-        text-align: left;
-        justify-content: flex-start;
-        border: 0;
-        border-radius: 0;
-        font-size: 1rem;
-        font-weight: 400;
+        margin-top: 0.25rem;
       }
       .country-flag {
         width: 1.25rem;
@@ -133,12 +116,6 @@ export class IsmApplication extends LitElement {
         display: flex;
         align-items: center;
         gap: 0.75rem;
-        min-height: 3.5rem;
-        padding: 0.75rem 1rem;
-        border: 1px solid var(--ism-border);
-        border-radius: 0.25rem;
-        background: var(--ism-surface);
-        color: var(--ism-muted);
         cursor: pointer;
         list-style: none;
       }
@@ -148,11 +125,7 @@ export class IsmApplication extends LitElement {
       summary::after {
         content: '▾';
         margin-left: auto;
-      }
-      .country-label {
-        display: block;
-        margin-block: 2rem 0.5rem;
-        font-size: 0.875rem;
+        color: var(--gem-m3-schemes-on-surface-variant);
       }
       ism-patient-search {
         margin-top: 2rem;
@@ -160,13 +133,10 @@ export class IsmApplication extends LitElement {
       .back {
         margin-top: 2rem;
       }
-      .back[slot] {
+      .back[slot='back'] {
         margin-top: 0;
       }
       @media (max-width: 40rem) {
-        section {
-          padding-top: 3.5rem;
-        }
         h1 {
           position: absolute;
           width: 1px;
@@ -181,18 +151,6 @@ export class IsmApplication extends LitElement {
         .search-heading {
           margin-top: 0;
           align-items: flex-start;
-        }
-        .search-heading p {
-          font-size: 0.875rem;
-        }
-        .back {
-          position: absolute;
-          top: 0;
-          left: 0;
-          margin: 0;
-          padding-left: 0;
-          border-color: transparent;
-          background: transparent;
         }
       }
     `,
@@ -269,8 +227,10 @@ export class IsmApplication extends LitElement {
   protected override render() {
     return html`
       <section aria-labelledby="ism-heading">
-        <h1 id="ism-heading" tabindex="-1">E-Rezept-Einlösung</h1>
-        <p class="subtitle">Einlösung von europäischen E-Rezepten über das Apothekenportal</p>
+        <h1 id="ism-heading" class="gem-text-headline-large" tabindex="-1">E-Rezept-Einlösung</h1>
+        <p class="subtitle gem-text-title-large">
+          Einlösung von europäischen E-Rezepten über das Apothekenportal
+        </p>
         <div class="search-heading">
           <span class="search-icon" aria-hidden="true">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -279,8 +239,8 @@ export class IsmApplication extends LitElement {
             </svg>
           </span>
           <div>
-            <h2>Patientensuche</h2>
-            <p>
+            <h2 class="gem-text-title-medium">Patientensuche</h2>
+            <p class="gem-text-body-medium">
               Geben Sie die Daten des EU-Bürgers/der EU-Bürgerin ein, um auf E-Rezepte zuzugreifen.
             </p>
           </div>
@@ -306,30 +266,33 @@ export class IsmApplication extends LitElement {
   private renderSelection() {
     const selected = this.countryOptions.find((country) => country.code === this.country);
     return html`
-      <span class="country-label" id="country-label"
-        >Zugehörigkeitsland des EU-Bürgers/der EU-Bürgerin *</span
-      >
-      <details @keydown=${this.onSelectionKeydown}>
-        <summary aria-labelledby="country-label country-value">
-          ${selected ? this.renderFlag(selected) : nothing}
-          <span id="country-value">${selected?.name ?? 'Bitte Land auswählen'}</span>
-        </summary>
-        <ul>
-          ${this.countryOptions.map(
-            (country) => html`
-              <li>
-                <button
-                  type="button"
-                  data-country=${country.code}
-                  @click=${() => this.selectCountry(country.code)}
-                >
-                  ${this.renderFlag(country)} ${country.name}
-                </button>
-              </li>
-            `,
-          )}
-        </ul>
-      </details>
+      <div class="country-field gem-field">
+        <span class="country-label gem-field-label" id="country-label"
+          >Zugehörigkeitsland des EU-Bürgers/der EU-Bürgerin *</span
+        >
+        <details @keydown=${this.onSelectionKeydown}>
+          <summary class="gem-field-control" aria-labelledby="country-label country-value">
+            ${selected ? this.renderFlag(selected) : nothing}
+            <span id="country-value">${selected?.name ?? 'Bitte Land auswählen'}</span>
+          </summary>
+          <ul class="gem-menu">
+            ${this.countryOptions.map(
+              (country) => html`
+                <li>
+                  <button
+                    class="gem-menu-item"
+                    type="button"
+                    data-country=${country.code}
+                    @click=${() => this.selectCountry(country.code)}
+                  >
+                    ${this.renderFlag(country)} ${country.name}
+                  </button>
+                </li>
+              `,
+            )}
+          </ul>
+        </details>
+      </div>
     `;
   }
 
@@ -377,7 +340,14 @@ export class IsmApplication extends LitElement {
   }
 
   private renderBack(slot = '') {
-    return html`<button class="back" slot=${slot} type="button" @click=${this.cancelSearch}>
+    return html`<button
+      class="back gem-button"
+      data-variant="outlined"
+      data-size="small"
+      slot=${slot}
+      type="button"
+      @click=${this.cancelSearch}
+    >
       ← Zurück
     </button>`;
   }

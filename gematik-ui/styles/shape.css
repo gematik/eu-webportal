@@ -1,0 +1,13 @@
+/* Material 3 shape scale (m3.material.io/styles/shape/corner-radius-scale). Maintained by hand. */
+:root, [data-shape="baseline"] {
+  --gem-shape-corner-none: 0px;
+  --gem-shape-corner-extra-small: 4px;
+  --gem-shape-corner-small: 8px;
+  --gem-shape-corner-medium: 12px;
+  --gem-shape-corner-large: 16px;
+  --gem-shape-corner-large-increased: 20px;
+  --gem-shape-corner-extra-large: 28px;
+  --gem-shape-corner-extra-large-increased: 32px;
+  --gem-shape-corner-extra-extra-large: 48px;
+  --gem-shape-corner-full: 1000px;
+}

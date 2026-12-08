@@ -19,15 +19,47 @@
  * by gematik, find details in the "Readme" file.
  */
 
+import { InjectionToken } from '@angular/core';
+
 export interface PortalApplication {
   readonly name: string;
-  readonly route: string | null;
+  readonly route: `/${string}`;
 }
+
+interface ExampleApplication extends PortalApplication {
+  readonly element: `portal-${string}`;
+  readonly load: () => Promise<unknown>;
+}
+
+export const EXAMPLE_APPLICATION = new InjectionToken<ExampleApplication>('Example application');
+export const exampleApplications: readonly ExampleApplication[] = [
+  {
+    name: 'Formular mit Vorschau',
+    route: '/beispiele/formular',
+    element: 'portal-example-form',
+    load: () => import('../web-components/examples/example-form'),
+  },
+  {
+    name: 'Filterbare Liste',
+    route: '/beispiele/liste',
+    element: 'portal-example-list',
+    load: () => import('../web-components/examples/example-list'),
+  },
+  {
+    name: 'Detailansicht',
+    route: '/beispiele/details',
+    element: 'portal-example-details',
+    load: () => import('../web-components/examples/example-details'),
+  },
+  {
+    name: 'Bestätigungsdialog',
+    route: '/beispiele/dialog',
+    element: 'portal-example-confirmation',
+    load: () => import('../web-components/examples/example-confirmation'),
+  },
+];
 
 export const applications: readonly PortalApplication[] = [
   { name: 'Internationale Patientensuche', route: '/patientensuche' },
-  { name: 'Dummy Anwendung 1', route: null },
-  { name: 'Dummy Anwendung 2', route: null },
-  { name: 'Dummy Anwendung 3', route: null },
-  { name: 'Dummy Anwendung 4', route: null },
+  ...exampleApplications,
 ];

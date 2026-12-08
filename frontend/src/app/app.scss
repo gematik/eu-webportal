@@ -4,6 +4,8 @@
   height: 100vh;
   height: 100dvh;
   overflow: hidden;
+  /* Auf der Shell statt auf main, damit das Wasserzeichen hinter main sichtbar bleibt. */
+  background: var(--gem-m3-schemes-surface-container-lowest);
 }
 
 .skip-link {
@@ -12,8 +14,9 @@
   left: 1rem;
   padding: 0.75rem;
   z-index: 3;
-  background: var(--portal-surface);
-  color: var(--portal-primary);
+  border-radius: var(--gem-shape-corner-extra-small);
+  background: var(--gem-m3-schemes-surface-container-lowest);
+  color: var(--gem-m3-schemes-primary);
 
   &:focus {
     top: 0.5rem;
@@ -28,9 +31,9 @@
   justify-content: space-between;
   min-height: 5.5rem;
   padding: 1rem 3.75rem;
-  background: var(--portal-surface);
-  color: var(--portal-primary);
-  box-shadow: 0 0.125rem 0.375rem rgb(0 0 0 / 12%);
+  background: var(--gem-m3-schemes-surface-container-lowest);
+  color: var(--gem-m3-schemes-on-surface);
+  box-shadow: var(--gem-elevation-1);
   z-index: 2;
 }
 
@@ -38,8 +41,6 @@
   display: block;
   max-width: 100%;
   color: inherit;
-  font-size: 1.25rem;
-  font-weight: 700;
   text-decoration: none;
 }
 
@@ -48,6 +49,30 @@
   width: 15rem;
   max-width: 100%;
   height: auto;
+}
+
+.portal-logo.myhealth-logo {
+  width: auto;
+  height: 4rem;
+}
+
+.portal-watermark,
+main {
+  grid-area: 2 / 1;
+}
+
+.portal-watermark {
+  place-self: center;
+  width: min(55%, 40rem);
+  max-height: 75%;
+  object-fit: contain;
+  opacity: 0.12;
+  pointer-events: none;
+}
+
+.watermark-right {
+  justify-self: end;
+  margin-inline-end: 4%;
 }
 
 .application-menu {
@@ -60,12 +85,20 @@ nav {
   gap: 0.5rem;
 }
 
-.search-link {
+/* Icon-Buttons nach M3 Standard Icon Button mit 24 px Icon, voller Rundung und State Layer. */
+.search-link,
+.application-menu summary {
   display: grid;
   place-items: center;
-  width: 2.75rem;
-  height: 2.75rem;
-  padding: 0.5rem;
+  width: 3rem;
+  height: 3rem;
+  border-radius: var(--gem-shape-corner-full);
+  color: var(--gem-m3-schemes-on-surface-variant);
+  cursor: pointer;
+
+  &:hover {
+    background: var(--gem-m3-state-layers-on-surface-variant-opacity-08);
+  }
 }
 
 .search-link svg {
@@ -74,14 +107,6 @@ nav {
 }
 
 .application-menu summary {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  padding: 0.5rem;
-  min-width: 2.75rem;
-  min-height: 2.75rem;
-  justify-content: center;
-  cursor: pointer;
   list-style: none;
 }
 
@@ -108,42 +133,22 @@ nav {
   max-width: calc(100vw - 2rem);
   max-height: 60dvh;
   overflow: auto;
-  margin: 0.5rem 0 0;
-  padding: 0.5rem;
-  border: 1px solid var(--portal-border);
-  border-radius: 0.5rem;
-  background: var(--portal-surface);
-  color: var(--portal-primary);
-  list-style: none;
-  box-shadow: 0 0.25rem 0.75rem rgb(0 0 0 / 20%);
+  margin-top: 0.5rem;
 }
 
-nav a {
-  display: block;
-  padding: 0.75rem;
-  color: inherit;
-  text-decoration-thickness: 0.1em;
-  text-underline-offset: 0.2em;
-}
-
-.unavailable-application {
-  display: block;
-  padding: 0.75rem;
-  color: var(--portal-muted);
-}
-
-.unavailable-application small {
-  display: block;
+.application-menu-list .gem-menu-item {
+  text-decoration: none;
 }
 
 .portal-name:focus-visible,
-.application-menu summary:focus-visible,
-nav a:focus-visible {
-  outline: 0.2rem solid var(--portal-primary);
-  outline-offset: 0.2rem;
+.search-link:focus-visible,
+.application-menu summary:focus-visible {
+  outline: 3px solid var(--gem-m3-schemes-primary);
+  outline-offset: 3px;
 }
 
 main {
+  z-index: 1;
   min-width: 0;
   min-height: 0;
   overflow: auto;
@@ -153,40 +158,43 @@ main {
 }
 
 .portal-footer {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
+  display: flex;
   align-items: center;
-  gap: 0.25rem 1.5rem;
+  gap: 1rem;
   min-height: 6rem;
   padding: 1.25rem 3.75rem;
-  background: var(--portal-footer);
-  color: var(--portal-text);
-  font-size: 0.875rem;
+  background: var(--gem-m3-schemes-surface-container);
+  color: var(--gem-m3-schemes-on-surface);
+  font-size: var(--gem-typescale-static-body-medium-size);
+  line-height: var(--gem-typescale-static-body-medium-line-height);
+  letter-spacing: var(--gem-typescale-static-body-medium-tracking);
 }
 
-.footer-demonstrator {
-  text-align: left;
-  color: var(--portal-muted);
+.footer-logo {
+  display: block;
+  flex: 0 0 2rem;
+  width: 2rem;
+  height: 2rem;
 }
 
 .footer-copyright {
-  grid-row: span 2;
-  font-size: 1.125rem;
-  font-weight: 600;
+  font-size: var(--gem-typescale-static-title-medium-size);
+  font-weight: var(--gem-typescale-static-title-medium-weight);
+  line-height: var(--gem-typescale-static-title-medium-line-height);
+  letter-spacing: var(--gem-typescale-static-title-medium-tracking);
 }
 
 @media (max-width: 40rem) {
   .portal-footer {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 0.125rem;
     min-height: auto;
     padding-block: 0.75rem;
-    font-size: 0.75rem;
+    font-size: var(--gem-typescale-static-body-small-size);
+    line-height: var(--gem-typescale-static-body-small-line-height);
   }
 
   .footer-copyright {
-    grid-row: auto;
-    font-size: 0.875rem;
+    font-size: var(--gem-typescale-static-title-small-size);
+    line-height: var(--gem-typescale-static-title-small-line-height);
   }
 
   .portal-header {
@@ -196,6 +204,10 @@ main {
 
   .portal-logo {
     width: 10rem;
+  }
+
+  .portal-logo.myhealth-logo {
+    height: 3rem;
   }
 
   .portal-header,

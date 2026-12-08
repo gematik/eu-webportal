@@ -24,10 +24,12 @@ import {
   Component,
   ElementRef,
   HostListener,
+  inject,
   viewChild,
 } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { applications } from './applications';
+import { WEBAPP_SETTINGS } from './webapp-settings';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -39,6 +41,7 @@ import { applications } from './applications';
 export class App {
   protected readonly currentYear = new Date().getFullYear();
   protected readonly applications = applications;
+  protected readonly logoPlacement = inject(WEBAPP_SETTINGS).logoPlacement;
   private readonly applicationMenu = viewChild<ElementRef<HTMLDetailsElement>>('applicationMenu');
 
   protected closeMenu(): void {

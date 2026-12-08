@@ -2,7 +2,15 @@
 
 ## Status
 
-Proposed
+Obsolete
+
+Obsolet seit 2026-12-01. Die aktuelle Spezifikation verlagert die
+ISM-Bereitstellung in den Build des Portalanbieters und beschreibt kein
+Rendering im HTTP-Proxy. Die Beispielimplementierung erzeugt aus XML ein
+JSON-Anzeigemodell, das die Lit-Web-Component zur Laufzeit rendert.
+Die frühere Entscheidung für Proxy-Rendering gilt daher nicht mehr.
+Siehe [ADR-0008](ADR-0008-ism-html-kontrakt.md) und
+[ADR-0011](ADR-0011-kanonisches-ism-modell.md), ebenfalls obsolet.
 
 Überarbeitet am 2026-09-10. Die ursprüngliche Fassung sah ein Rendering zur
 Laufzeit in der WebApp vor. Siehe Änderungshistorie am Ende.

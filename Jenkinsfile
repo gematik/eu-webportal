@@ -48,6 +48,12 @@ pipeline {
                             npmCreateSBOM('json', '--omit dev', '1.6', false)
                         }
 
+                        dir('gematik-ui') {
+                            script {
+                                npmInstall('', true)
+                            }
+                        }
+
                         dir('frontend') {
                             script {
                                 npmInstall('', true)
@@ -57,6 +63,7 @@ pipeline {
                             sh 'npm run ism:generate'
                             sh 'npm test -- --watch=false'
                             sh 'npm run test:ism'
+                            sh 'npm run test:theme'
 
                             script {
                                 npmCollectDependencyLicenses(

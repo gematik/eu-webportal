@@ -2,7 +2,14 @@
 
 ## Status
 
-Proposed
+Obsolete
+
+Obsolet seit 2026-12-01. Die aktuelle Beispielimplementierung erzeugt kein
+vorab gerendertes HTML-Snippet und verwendet das hier vorgeschlagene
+Canonical ISM Model nicht als organisationsübergreifenden Vertrag. Stattdessen
+wandelt der Build XML in ein JSON-Anzeigemodell um, das die Lit-Web-Component
+im Browser rendert. Modell- und Lieferkonzept dieses Vorschlags entsprechen
+nicht mehr dem umgesetzten Stand.
 
 ## Kontext
 
