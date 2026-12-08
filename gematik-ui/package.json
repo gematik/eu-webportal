@@ -1,0 +1,42 @@
+{
+  "name": "gematik-ui-local",
+  "version": "0.3.0",
+  "private": true,
+  "type": "module",
+  "description": "Vorläufige Material-3-Komponentenbibliothek für das EU-Webportal (Übergangslösung bis zur offiziellen gematik Bibliothek)",
+  "exports": {
+    ".": {
+      "types": "./components/index.d.ts",
+      "default": "./components/index.js"
+    },
+    "./styles": {
+      "types": "./components/styles.d.ts",
+      "default": "./components/styles.js"
+    },
+    "./theme-light.css": "./theme-light.css",
+    "./ui-light.css": "./ui-light.css"
+  },
+  "sideEffects": [
+    "./components/index.js",
+    "*.css"
+  ],
+  "scripts": {
+    "generate": "node scripts/generate.mjs && node scripts/generate-color-theme.mjs",
+    "check": "node scripts/generate.mjs --check && node scripts/generate-color-theme.mjs --check",
+    "test": "node --test tests/*.test.mjs",
+    "generate:internal": "node internal/scripts/generate.mjs",
+    "check:internal": "node internal/scripts/generate.mjs --check",
+    "test:internal": "node --test internal/tests/*.test.mjs",
+    "demo": "node internal/scripts/serve.mjs"
+  },
+  "files": [
+    "components",
+    "styles",
+    "theme-light.css",
+    "ui-light.css",
+    "README.md"
+  ],
+  "devDependencies": {
+    "@material/material-color-utilities": "0.3.0"
+  }
+}

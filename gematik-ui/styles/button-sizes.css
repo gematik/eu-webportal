@@ -1,0 +1,66 @@
+/* Material 3 Expressive button sizes, round shape (m3.material.io/components/buttons/specs). Maintained by hand. */
+.gem-button[data-size='xsmall'] {
+  --gem-btn-height: 32px;
+  --gem-btn-radius: 100px;
+  --gem-btn-px: 12px;
+  --gem-btn-py: 6px;
+  --gem-btn-gap: 4px;
+  --gem-btn-font: 14px;
+  --gem-btn-line: 20px;
+  --gem-btn-tracking: 0.1px;
+  --gem-btn-weight: 500;
+  --gem-btn-icon: 20px;
+}
+
+.gem-button[data-size='small'] {
+  --gem-btn-height: 40px;
+  --gem-btn-radius: 100px;
+  --gem-btn-px: 16px;
+  --gem-btn-py: 10px;
+  --gem-btn-gap: 8px;
+  --gem-btn-font: 14px;
+  --gem-btn-line: 20px;
+  --gem-btn-tracking: 0.1px;
+  --gem-btn-weight: 500;
+  --gem-btn-icon: 20px;
+}
+
+.gem-button,
+.gem-button[data-size='medium'] {
+  --gem-btn-height: 56px;
+  --gem-btn-radius: 100px;
+  --gem-btn-px: 24px;
+  --gem-btn-py: 16px;
+  --gem-btn-gap: 8px;
+  --gem-btn-font: 16px;
+  --gem-btn-line: 24px;
+  --gem-btn-tracking: 0.15px;
+  --gem-btn-weight: 500;
+  --gem-btn-icon: 24px;
+}
+
+.gem-button[data-size='large'] {
+  --gem-btn-height: 96px;
+  --gem-btn-radius: 100px;
+  --gem-btn-px: 48px;
+  --gem-btn-py: 32px;
+  --gem-btn-gap: 12px;
+  --gem-btn-font: 24px;
+  --gem-btn-line: 32px;
+  --gem-btn-tracking: 0px;
+  --gem-btn-weight: 400;
+  --gem-btn-icon: 32px;
+}
+
+.gem-button[data-size='xlarge'] {
+  --gem-btn-height: 136px;
+  --gem-btn-radius: 100px;
+  --gem-btn-px: 64px;
+  --gem-btn-py: 48px;
+  --gem-btn-gap: 16px;
+  --gem-btn-font: 32px;
+  --gem-btn-line: 40px;
+  --gem-btn-tracking: 0px;
+  --gem-btn-weight: 400;
+  --gem-btn-icon: 40px;
+}

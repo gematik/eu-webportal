@@ -25,10 +25,18 @@ EU Web Portal
 - Prefer emoji flags for real countries, with automatic local SVG fallback
   and application configuration instead of a display checkbox.
 - Load the country selector from the selected dataset instead of a fixed list.
+- Adopted the provisional gematik Material 3 design for the portal shell,
+  start page, prescription redemption page and patient search. Portal colour
+  variables were replaced by central design tokens.
+- The default build uses a Material 3 colour scheme generated from the
+  gematik brand colour Blau 01 (#2B6CB0). Internal builds with the
+  configuration `gematik-design` use the original design colours.
 
 ### fixed
 
 - Removed the default favicon.
+- Generate demonstration data before design-only starts and builds.
+- Keep restricted build outputs separate from the public frontend output.
 
 ### other
 

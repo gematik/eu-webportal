@@ -6,8 +6,19 @@ node_modules/
 /dist/
 /.angular/
 __pycache__/
+*.pyc
 *.egg-info/
 .venv/
+
+# Figma-Rohdaten und lokale Build-Ausgaben der gematik-ui (siehe gematik-ui/internal/README.md)
+*.fig
+design.json
+gematik-m3.json
+figma-export/
+extracted-m3/
+gematik-ui-rebuilt.zip
+*.zip.partial
+build-test/
 
 # Lokale Umgebungsvariablen
 .env
@@ -63,6 +74,13 @@ docs/workflows/spezifikationsluecken-ism.md
 docs/workflows/ism-antworten.md
 docs/meetings/
 **/README.internal.md
+
+# Keep the unfinished Figma design internal at the design team's request.
+# The public base in gematik-ui/ uses M3 specification values and a seed scheme.
+gematik-ui/internal/
+tools/build_gematik_ui.py
+tests/test_build_gematik_ui.py
+docs/adr/ADR-0012-vorlaeufiges-gematik-m3-designsystem.md
 
 # Generated runtime data and local build outputs are rebuilt from public sources.
 frontend/ism/public/generated/

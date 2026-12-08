@@ -1,41 +1,42 @@
+:host {
+  display: block;
+  max-width: 75rem;
+  margin-inline: auto;
+}
+
+h1 {
+  margin-block: 0 1.5rem;
+}
+
 .application-tiles {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
   gap: 1rem;
+  margin: 0;
   padding: 0;
   list-style: none;
 }
 
+/* Klickbare Outlined Card nach M3 zeigt beim Hover Elevation Level 1. */
 .application-tile {
   display: flex;
   align-items: center;
   min-height: 8rem;
   height: 100%;
   padding: 1.5rem;
-  border: 1px solid var(--portal-border);
-  border-radius: 0.5rem;
-  background: var(--portal-surface);
-  color: var(--portal-primary);
-  font-weight: 600;
   text-decoration: none;
 
+  &:any-link {
+    color: var(--gem-m3-schemes-primary);
+  }
+
   &:any-link:hover {
-    border-color: var(--portal-primary);
+    box-shadow: var(--gem-elevation-1);
     text-decoration: underline;
   }
 
   &:focus-visible {
-    outline: 0.2rem solid var(--portal-primary);
-    outline-offset: 0.2rem;
+    outline: 3px solid var(--gem-m3-schemes-primary);
+    outline-offset: 3px;
   }
-}
-.application-tiles,
-:host {
-  color: var(--portal-primary);
-}
-
-:host {
-  display: block;
-  max-width: 75rem;
-  margin-inline: auto;
 }

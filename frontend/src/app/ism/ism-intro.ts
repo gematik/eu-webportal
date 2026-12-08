@@ -29,9 +29,11 @@ import { RouterLink } from '@angular/router';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section aria-labelledby="intro-heading">
-      <h1 id="intro-heading">E-Rezept-Einlösung</h1>
-      <p>Einlösung von europäischen E-Rezepten über das Apothekenportal</p>
-      <a routerLink="/patientensuche/suche"
+      <h1 id="intro-heading" class="gem-text-headline-large">E-Rezept-Einlösung</h1>
+      <p class="gem-text-title-large">
+        Einlösung von europäischen E-Rezepten über das Apothekenportal
+      </p>
+      <a class="gem-button" data-size="medium" routerLink="/patientensuche/suche"
         >Patientensuche starten <span aria-hidden="true">→</span></a
       >
     </section>
@@ -44,49 +46,25 @@ import { RouterLink } from '@angular/router';
     }
     h1 {
       margin: 0;
-      color: var(--portal-primary);
-      font-size: 2rem;
-      line-height: 1.25;
-      font-weight: 750;
     }
     p {
       margin: 0.5rem 0 0;
-      color: var(--portal-primary);
-      font-size: 1.25rem;
+      color: var(--gem-m3-schemes-on-surface-variant);
     }
     a {
-      display: inline-flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 1rem;
-      min-height: 3rem;
       margin-top: 7rem;
-      padding: 0.75rem 2rem;
-      border-radius: 999px;
-      background: var(--portal-primary);
-      color: var(--portal-accent);
-      font-size: 1.125rem;
-      font-weight: 700;
-      text-decoration: none;
-    }
-    a:focus-visible {
-      outline: 0.2rem solid var(--portal-primary);
-      outline-offset: 0.2rem;
-    }
-    a:hover {
-      box-shadow: 0 0 0 0.125rem var(--portal-primary);
     }
     @media (max-width: 40rem) {
       h1 {
-        font-size: 1.5rem;
+        font-size: var(--gem-typescale-static-headline-small-size);
+        line-height: var(--gem-typescale-static-headline-small-line-height);
       }
       p {
-        font-size: 1rem;
+        font-size: var(--gem-typescale-static-body-large-size);
+        line-height: var(--gem-typescale-static-body-large-line-height);
       }
       a {
         margin-top: 4rem;
-        max-width: 100%;
-        font-size: 1rem;
       }
     }
   `,

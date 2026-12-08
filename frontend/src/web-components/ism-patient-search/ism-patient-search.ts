@@ -20,6 +20,7 @@
  */
 
 import { LitElement, css, html, nothing } from 'lit';
+import { createRef, ref } from 'lit/directives/ref.js';
 import {
   FieldError,
   IsmField,
@@ -36,6 +37,8 @@ const ERROR_TEXT: Record<FieldError, string> = {
   required: 'Dieses Feld ist ein Pflichtfeld.',
   pattern: 'Die Eingabe entspricht nicht dem erwarteten Format.',
 };
+const PATIENT_INFORMATION_URL =
+  'https://health.ec.europa.eu/ehealth-digital-health-and-care/digital-health-and-care/electronic-cross-border-health-services_en#patient-information-notices-pins-translations-per-country';
 
 /**
  * Zeigt die Patientensuche eines Landes aus dem beim Build erzeugten Modell an.
@@ -53,7 +56,6 @@ export class IsmPatientSearch extends LitElement {
     touched: { state: true },
     selections: { state: true },
     privacyConfirmed: { state: true },
-    helpOpen: { state: true },
     submitted: { state: true },
   };
 
@@ -67,15 +69,10 @@ export class IsmPatientSearch extends LitElement {
         display: grid;
         gap: 2rem;
       }
-      label {
-        display: block;
-        font-size: 0.875rem;
-        font-weight: 400;
-      }
       .field-label {
         position: relative;
         display: flex;
-        align-items: flex-start;
+        align-items: baseline;
         gap: 0.5rem;
       }
       .field-label label {
@@ -90,109 +87,89 @@ export class IsmPatientSearch extends LitElement {
         place-items: center;
         min-width: 1.5rem;
         min-height: 1.5rem;
-        color: var(--ism-primary);
+        border-radius: var(--gem-shape-corner-full);
+        color: var(--gem-m3-schemes-primary);
         cursor: pointer;
         list-style: none;
       }
       .field-info summary::-webkit-details-marker {
         display: none;
       }
+      /* Vorlaeufig als M3 Rich Tooltip, das Kit liefert dafuer keine aufgeloeste Geometrie. */
       .field-info .hint {
         position: absolute;
         z-index: 1;
         top: 100%;
         left: 0;
         width: min(20rem, 100%);
-        padding: 0.75rem;
-        border: 1px solid var(--ism-border);
-        border-radius: 0.25rem;
-        background: var(--ism-surface);
-        box-shadow: 0 0.25rem 0.75rem rgb(0 0 0 / 12%);
+        padding: 0.75rem 1rem;
+        border-radius: var(--gem-shape-corner-medium);
+        background: var(--gem-m3-schemes-surface-container);
+        color: var(--gem-m3-schemes-on-surface-variant);
+        box-shadow: var(--gem-elevation-2);
       }
       fieldset {
         min-width: 0;
         margin: 0;
         padding: 1rem;
-        border: 1px solid var(--ism-border);
-        border-radius: 0.25rem;
+        border: 1px solid var(--gem-m3-schemes-outline-variant);
+        border-radius: var(--gem-shape-corner-medium);
       }
-      fieldset > div {
+      fieldset > .gem-field {
         margin-top: 1.5rem;
       }
+      .methods {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0 1rem;
+      }
       legend {
-        color: var(--ism-primary);
-        font-weight: 600;
+        padding-inline: 0.25rem;
+        color: var(--gem-m3-schemes-on-surface);
+        font-size: var(--gem-typescale-static-title-small-size);
+        font-weight: var(--gem-typescale-static-title-small-weight);
+        line-height: var(--gem-typescale-static-title-small-line-height);
+        letter-spacing: var(--gem-typescale-static-title-small-tracking);
       }
       .original,
       .hint {
         display: block;
-        color: var(--ism-muted);
-        font-size: 0.875rem;
-        font-weight: 400;
+        color: var(--gem-m3-schemes-on-surface-variant);
+        font-size: var(--gem-typescale-static-body-small-size);
+        line-height: var(--gem-typescale-static-body-small-line-height);
+        letter-spacing: var(--gem-typescale-static-body-small-tracking);
         overflow-wrap: anywhere;
       }
       .required {
-        color: var(--ism-text);
-      }
-      input,
-      select {
-        width: 100%;
-        min-height: 3.5rem;
-        margin-top: 0.5rem;
-        padding: 0.75rem 1rem;
-        border: 1px solid var(--ism-border);
-        border-radius: 0.25rem;
-        font: inherit;
-        background: var(--ism-surface);
-        color: var(--ism-text);
-      }
-      input[aria-invalid='true'] {
-        border-color: var(--ism-error);
-      }
-      .error {
-        margin: 0.25rem 0 0;
-        color: var(--ism-error);
-        font-size: 0.875rem;
+        color: var(--gem-m3-schemes-on-surface);
       }
       .error:empty {
         display: none;
       }
+      #search-help {
+        width: calc(100% - 32px);
+        max-width: none;
+      }
       figure {
-        max-width: 32rem;
         margin: 1.5rem 0 0;
       }
       img {
+        display: block;
+        width: 100%;
         max-width: 100%;
         height: auto;
-        border: 1px solid var(--ism-border);
-        border-radius: 0.25rem;
+        border: 1px solid var(--gem-m3-schemes-outline-variant);
+        border-radius: var(--gem-shape-corner-extra-small);
       }
       .privacy {
-        display: flex;
         align-items: flex-start;
-        gap: 0.5rem;
-        font-weight: 400;
       }
-      .privacy input {
-        width: auto;
-        flex-shrink: 0;
-        margin-top: 0.35rem;
-        min-height: auto;
-        accent-color: var(--ism-primary);
+      /* Erste Textzeile mittig zur 48 px Zielflaeche der Checkbox ausrichten. */
+      .privacy span {
+        padding-top: 0.75rem;
       }
-      button[type='submit'] {
-        background: var(--ism-primary);
-        color: var(--ism-accent);
-      }
-      button[type='submit']:hover:not(:disabled) {
-        background: var(--ism-primary);
-        box-shadow: 0 0 0 0.125rem var(--ism-primary);
-      }
-      button:disabled {
-        border-color: var(--ism-disabled);
-        background: var(--ism-disabled);
-        color: var(--ism-primary);
-        cursor: not-allowed;
+      .privacy a {
+        color: var(--gem-m3-schemes-primary);
       }
       .actions {
         display: flex;
@@ -200,6 +177,7 @@ export class IsmPatientSearch extends LitElement {
         align-items: center;
         justify-content: flex-end;
         gap: 0.5rem;
+        margin-block-start: 0.5rem;
       }
       .back-action {
         display: flex;
@@ -207,18 +185,6 @@ export class IsmPatientSearch extends LitElement {
       }
       .help-toggle {
         justify-self: start;
-        min-height: 2.75rem;
-        padding: 0;
-        border: 0;
-        border-radius: 0;
-        color: var(--ism-link);
-        text-decoration: underline;
-        text-underline-offset: 0.2em;
-        font-weight: 400;
-      }
-      .help-toggle span {
-        text-decoration: none;
-        font-size: 1.25rem;
       }
       @media (max-width: 40rem) {
         .actions {
@@ -226,7 +192,7 @@ export class IsmPatientSearch extends LitElement {
           grid-template-columns: repeat(2, minmax(0, 1fr));
         }
         .back-action {
-          display: contents;
+          grid-column: 1 / -1;
         }
         .actions button {
           width: 100%;
@@ -243,8 +209,8 @@ export class IsmPatientSearch extends LitElement {
   declare touched: ReadonlySet<number>;
   declare selections: Readonly<Record<number, number>>;
   declare privacyConfirmed: boolean;
-  declare helpOpen: boolean;
   declare private submitted: boolean;
+  private readonly helpDialog = createRef<HTMLDialogElement>();
   private loadRequest = 0;
 
   constructor() {
@@ -256,7 +222,6 @@ export class IsmPatientSearch extends LitElement {
     this.touched = new Set();
     this.selections = {};
     this.privacyConfirmed = false;
-    this.helpOpen = false;
     this.submitted = false;
   }
 
@@ -266,6 +231,25 @@ export class IsmPatientSearch extends LitElement {
     }
   }
 
+  override connectedCallback(): void {
+    super.connectedCallback();
+    this.ownerDocument.addEventListener('click', this.closeOutsideFieldInfo, true);
+  }
+
+  override disconnectedCallback(): void {
+    this.ownerDocument.removeEventListener('click', this.closeOutsideFieldInfo, true);
+    super.disconnectedCallback();
+  }
+
+  private readonly closeOutsideFieldInfo = (event: MouseEvent): void => {
+    const path = event.composedPath();
+    for (const info of this.renderRoot.querySelectorAll<HTMLDetailsElement>('.field-info[open]')) {
+      if (!path.includes(info)) {
+        info.open = false;
+      }
+    }
+  };
+
   private async load(): Promise<void> {
     const request = ++this.loadRequest;
     this.model = null;
@@ -274,7 +258,6 @@ export class IsmPatientSearch extends LitElement {
     this.touched = new Set();
     this.selections = {};
     this.privacyConfirmed = false;
-    this.helpOpen = false;
     this.submitted = false;
     if (!this.modelUrl) {
       this.loadError = 'keine Modell-URL angegeben';
@@ -327,29 +310,8 @@ export class IsmPatientSearch extends LitElement {
             ? this.renderChoice(group, groupIndex, fields)
             : nothing;
         })}
-        ${
-          helpMedia.length
-            ? html`
-                <button
-                  class="help-toggle"
-                  type="button"
-                  aria-controls="search-help"
-                  aria-expanded=${this.helpOpen}
-                  @click=${() => (this.helpOpen = !this.helpOpen)}
-                >
-                  <span aria-hidden="true">ⓘ</span> Hilfe zur Patientensuche
-                </button>
-                ${
-                  this.helpOpen
-                    ? html`<section id="search-help" aria-label="Hilfe zur Patientensuche">
-                        ${helpMedia.map((media) => this.renderMedia(media))}
-                      </section>`
-                    : html`<section id="search-help" hidden></section>`
-                }
-              `
-            : nothing
-        }
-        <label class="privacy">
+        ${helpMedia.length ? this.renderHelp(helpMedia) : nothing}
+        <label class="privacy gem-choice">
           <input
             type="checkbox"
             required
@@ -360,15 +322,25 @@ export class IsmPatientSearch extends LitElement {
             }}
           />
           <span
-            >Ich bestätige, dass ich der EU-Bürgerin/dem EU-Bürger die Information über die
-            Datenschutzbestimmungen im Rahmen der grenzüberschreitenden Behandlung zur Verfügung
-            gestellt habe.</span
+            >Ich bestätige, dass ich der EU-Bürgerin/dem EU-Bürger die
+            <a href=${PATIENT_INFORMATION_URL} target="_blank" rel="noopener noreferrer"
+              >Information über die Datenschutzbestimmungen</a
+            >
+            im Rahmen der grenzüberschreitenden Behandlung zur Verfügung gestellt habe.</span
           >
         </label>
         <div class="actions">
           <div class="back-action"><slot name="back"></slot></div>
-          <button type="button" @click=${this.cancelSearch}>Abbrechen</button>
-          <button type="submit" ?disabled=${!this.canSearch()}>
+          <button
+            class="gem-button"
+            data-variant="outlined"
+            data-size="small"
+            type="button"
+            @click=${this.cancelSearch}
+          >
+            Abbrechen
+          </button>
+          <button class="gem-button" data-size="small" type="submit" ?disabled=${!this.canSearch()}>
             <span aria-hidden="true">→</span> Patient suchen
           </button>
         </div>
@@ -386,26 +358,33 @@ export class IsmPatientSearch extends LitElement {
   private renderChoice(group: IsmChoiceGroup, groupIndex: number, fields: readonly IsmField[]) {
     const selected = this.selections[groupIndex];
     const alternative = selected === undefined ? undefined : group.alternatives[selected];
-    const id = `choice-${groupIndex}`;
     return html`
       <fieldset>
-        <legend>Suchverfahren ${groupIndex + 1}</legend>
-        <label for=${id}>Bitte wählen Sie ein Suchverfahren aus.</label>
-        <select
-          id=${id}
-          required
-          .value=${selected === undefined ? '' : String(selected)}
-          @change=${(event: Event) => {
-            const value = (event.target as HTMLSelectElement).value;
-            this.selections = { ...this.selections, [groupIndex]: Number(value) };
-            this.submitted = false;
-          }}
-        >
-          <option value="" disabled>Bitte auswählen</option>
+        <legend>
+          Auswahl der
+          Identifikationsmethode${(this.model?.patientSearch.choiceGroups?.length ?? 0) > 1 ? ` (${groupIndex + 1})` : ''}
+          *
+        </legend>
+        <div class="methods">
           ${group.alternatives.map(
-            (option, index) => html`<option value=${index}>${option.display}</option>`,
+            (option, index) => html`
+              <label class="gem-choice">
+                <input
+                  type="radio"
+                  name=${`choice-${groupIndex}`}
+                  value=${index}
+                  required
+                  .checked=${selected === index}
+                  @change=${() => {
+                    this.selections = { ...this.selections, [groupIndex]: index };
+                    this.submitted = false;
+                  }}
+                />
+                ${option.display}
+              </label>
+            `,
           )}
-        </select>
+        </div>
         ${
           alternative
             ? alternative.fieldIndexes.map((index) => this.renderField(fields[index], index))
@@ -419,10 +398,11 @@ export class IsmPatientSearch extends LitElement {
     const id = `field-${index}`;
     const value = this.values[index] ?? '';
     const error = this.touched.has(index) ? validateField(field, value) : null;
+    const message = error ? ERROR_TEXT[error] : nothing;
     return html`
-      <div>
+      <div class="gem-field">
         <div class="field-label">
-          <label for=${id}>
+          <label class="gem-field-label" for=${id}>
             ${field.description}
             ${field.mandatory ? html`<span class="required" aria-hidden="true">*</span>` : nothing}
             ${
@@ -456,8 +436,43 @@ export class IsmPatientSearch extends LitElement {
           @input=${(event: Event) => this.onInput(index, event)}
           @blur=${() => this.markTouched(index)}
         />
-        <p class="error" id="${id}-error" role="alert">${error ? ERROR_TEXT[error] : nothing}</p>
+        <p class="error gem-supporting-text" id="${id}-error" role="alert" data-error>${message}</p>
       </div>
+    `;
+  }
+
+  private renderHelp(media: readonly IsmHelpMedia[]) {
+    return html`
+      <button
+        class="help-toggle gem-button"
+        data-variant="text"
+        data-size="small"
+        type="button"
+        aria-haspopup="dialog"
+        aria-controls="search-help"
+        @click=${() => this.helpDialog.value!.showModal()}
+      >
+        <span aria-hidden="true">ⓘ</span> Hilfe zur Patientensuche
+      </button>
+      <dialog
+        ${ref(this.helpDialog)}
+        id="search-help"
+        class="gem-dialog"
+        aria-labelledby="help-title"
+      >
+        <h2 id="help-title" tabindex="-1" autofocus>Hilfe zur Patientensuche</h2>
+        ${media.map((item) => this.renderMedia(item))}
+        <div class="gem-actions">
+          <button
+            type="button"
+            class="gem-button"
+            data-size="small"
+            @click=${() => this.helpDialog.value!.close()}
+          >
+            Schließen
+          </button>
+        </div>
+      </dialog>
     `;
   }
 
@@ -465,7 +480,7 @@ export class IsmPatientSearch extends LitElement {
     const source = new URL(media.file, new URL(this.modelUrl ?? '', document.baseURI));
     return html`
       <figure>
-        <img src=${source.href} alt=${media.description ?? media.name} />
+        <img loading="lazy" src=${source.href} alt=${media.description ?? media.name} />
         ${media.description ? html`<figcaption>${media.description}</figcaption>` : nothing}
       </figure>
     `;

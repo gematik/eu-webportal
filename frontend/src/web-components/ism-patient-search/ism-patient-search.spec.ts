@@ -19,6 +19,8 @@
  * by gematik, find details in the "Readme" file.
  */
 
+import type { LitElement } from 'lit';
+import { designSystemStyles } from '../../design-system';
 import './ism-patient-search';
 import type { IsmPatientSearch } from './ism-patient-search';
 import { IsmPatientSearchModel } from './ism-model';
@@ -102,21 +104,27 @@ describe('IsmPatientSearch', () => {
     expect(fetch).toHaveBeenCalledWith('ism/XA.json');
   });
 
-  it('should show help media resolved relative to the model', async () => {
+  it('opens model-relative help images in a labelled modal and provides a close action', async () => {
     const element = await create('ism/XA.json');
-    expect(element.shadowRoot!.querySelector('img')).toBeNull();
-    const toggle = element.shadowRoot!.querySelector<HTMLButtonElement>('.help-toggle')!;
-    expect(toggle.getAttribute('aria-expanded')).toBe('false');
+    const root = element.shadowRoot!;
+    const toggle = root.querySelector<HTMLButtonElement>('.help-toggle')!;
+    const dialog = root.getElementById(toggle.getAttribute('aria-controls')!) as HTMLDialogElement;
+    expect(dialog.open).toBe(false);
+    expect(toggle.getAttribute('aria-haspopup')).toBe('dialog');
+    const title = root.getElementById(dialog.getAttribute('aria-labelledby')!)!;
+    expect(title.textContent).toBe('Hilfe zur Patientensuche');
+    expect(dialog.querySelector('[autofocus]')).toBe(title);
+    expect(title.tabIndex).toBe(-1);
+    // jsdom does not implement native modal methods.
+    dialog.showModal = vi.fn();
+    dialog.close = vi.fn();
     toggle.click();
-    await element.updateComplete;
-    const image = element.shadowRoot!.querySelector('img')!;
-
+    expect(dialog.showModal).toHaveBeenCalledOnce();
+    const image = dialog.querySelector('img')!;
     expect(new URL(image.src).pathname.endsWith('/ism/XA-card.jpg')).toBe(true);
     expect(image.alt).toBe('Example card');
-    expect(toggle.getAttribute('aria-expanded')).toBe('true');
-    toggle.click();
-    await element.updateComplete;
-    expect(element.shadowRoot!.querySelector('img')).toBeNull();
+    dialog.querySelector('button')!.click();
+    expect(dialog.close).toHaveBeenCalledOnce();
   });
 
   it('should expose format information through a keyboard accessible information toggle', async () => {
@@ -140,8 +148,25 @@ describe('IsmPatientSearch', () => {
       ok: true,
       json: async () => ({ ...model, patientSearch: { ...model.patientSearch, helpMedia: [] } }),
     });
+
     const element = await create();
     expect(element.shadowRoot!.querySelector('.help-toggle')).toBeNull();
+  });
+
+  it('keeps the active field hint open on inside clicks and dismisses it on outside clicks', async () => {
+    const element = await create();
+    const [first, second] = element.shadowRoot!.querySelectorAll<HTMLDetailsElement>('.field-info');
+    first.querySelector('summary')!.click();
+    first.querySelector<HTMLElement>('.hint')!.click();
+    expect(first.open).toBe(true);
+    second.querySelector('summary')!.click();
+    expect(first.open).toBe(false);
+    expect(second.open).toBe(true);
+    input(element).click();
+    expect(second.open).toBe(false);
+    first.querySelector('summary')!.click();
+    document.body.click();
+    expect(first.open).toBe(false);
   });
 
   it('should require valid fields and privacy confirmation before searching', async () => {
@@ -169,6 +194,18 @@ describe('IsmPatientSearch', () => {
     expect(root.querySelector('[role="status"]')).toBeNull();
   });
 
+  it('links to EU patient notices without confirming the checkbox', async () => {
+    const root = (await create()).shadowRoot!;
+    const link = root.querySelector<HTMLAnchorElement>('.privacy a')!;
+    expect(link.href).toBe(
+      'https://health.ec.europa.eu/ehealth-digital-health-and-care/digital-health-and-care/electronic-cross-border-health-services_en#patient-information-notices-pins-translations-per-country',
+    );
+    expect(link.target).toBe('_blank');
+    link.addEventListener('click', (event) => event.preventDefault());
+    link.click();
+    expect(root.querySelector<HTMLInputElement>('.privacy input')!.checked).toBe(false);
+  });
+
   it('should emit cancellation without submitting patient data', async () => {
     const element = await create();
     const cancelled = vi.fn();
@@ -188,8 +225,34 @@ describe('IsmPatientSearch', () => {
     const actions = element.shadowRoot!.querySelector('.actions')!;
     const slot = actions.querySelector<HTMLSlotElement>('slot[name="back"]')!;
     expect(slot.assignedElements()).toEqual([back]);
-    expect(actions.querySelector('button[type="button"]')?.textContent).toBe('Abbrechen');
+    expect(actions.querySelector('button[type="button"]')?.textContent?.trim()).toBe('Abbrechen');
     expect(actions.querySelector('button[type="submit"]')).not.toBeNull();
+  });
+
+  it('should render fields, privacy confirmation and actions with design system controls', async () => {
+    const element = await create();
+    const root = element.shadowRoot!;
+    const constructor = customElements.get('ism-patient-search') as typeof LitElement;
+    expect(constructor.elementStyles).toContain(designSystemStyles);
+    expect(input(element).closest('.gem-field')).not.toBeNull();
+    expect(root.querySelector('label[for="field-0"]')?.classList).toContain('gem-field-label');
+    expect(root.querySelector('input[type="checkbox"]')?.closest('.gem-choice')).not.toBeNull();
+    const cancel = root.querySelector('.actions button[type="button"]')!;
+    expect(cancel.classList).toContain('gem-button');
+    expect(cancel.getAttribute('data-variant')).toBe('outlined');
+    const submit = root.querySelector('button[type="submit"]')!;
+    expect(submit.classList).toContain('gem-button');
+    expect(submit.hasAttribute('data-variant')).toBe(false);
+  });
+
+  it('should keep inactive error messages free of text so that they collapse', async () => {
+    const element = await create();
+    const error = element.shadowRoot!.querySelector('.error')!;
+    expect(error.textContent).toBe('');
+    expect(error.hasAttribute('data-error')).toBe(true);
+    input(element).dispatchEvent(new Event('blur'));
+    await element.updateComplete;
+    expect(error.textContent).toBe('Dieses Feld ist ein Pflichtfeld.');
   });
 
   it.each(['loading', 'error'])(
@@ -325,7 +388,7 @@ describe('IsmPatientSearch', () => {
     await type(element, 'invalid');
     await type(element, 'other', 1);
     element.privacyConfirmed = true;
-    element.helpOpen = true;
+    const previousDialog = element.shadowRoot!.querySelector('dialog')!;
     const nextModel = { ...model, country: { ...model.country, code: 'XB' } };
     respondWith({ ok: true, json: async () => nextModel });
     element.setAttribute('model-url', 'ism/XB.json');
@@ -336,7 +399,8 @@ describe('IsmPatientSearch', () => {
     expect(errorText(element)).toBe('');
     expect(errorText(element, 1)).toBe('');
     expect(element.privacyConfirmed).toBe(false);
-    expect(element.helpOpen).toBe(false);
+    expect(previousDialog.isConnected).toBe(false);
+    expect(element.shadowRoot!.querySelector('dialog')?.open).toBe(false);
     expect(
       element.shadowRoot!.querySelector<HTMLInputElement>('input[type="checkbox"]')!.checked,
     ).toBe(false);
@@ -377,37 +441,42 @@ describe('IsmPatientSearch', () => {
     element.privacyConfirmed = true;
     await element.updateComplete;
     const submit = element.shadowRoot!.querySelector<HTMLButtonElement>('button[type="submit"]')!;
-    const select = element.shadowRoot!.querySelector('select')!;
-    const choose = async (value: string) => {
-      select.value = value;
-      select.dispatchEvent(new Event('change'));
+    const radios = element.shadowRoot!.querySelectorAll<HTMLInputElement>('input[type=radio]');
+    const choose = async (index: number) => {
+      radios[index].click();
       await element.updateComplete;
     };
-    expect(select.value).toBe('');
-    expect(select.required).toBe(true);
+    expect(Array.from(radios, (radio) => radio.labels?.[0].textContent?.trim())).toEqual([
+      'Regional',
+      'National',
+    ]);
+    expect(Array.from(radios).every((radio) => !radio.checked && radio.required)).toBe(true);
     expect(submit.disabled).toBe(true);
     expect(element.shadowRoot!.querySelectorAll('input[type="text"]')).toHaveLength(0);
-    await choose('0');
+    await choose(0);
     await type(element, 'invalid');
     expect(errorText(element)).toContain('erwarteten Format');
     expect(submit.disabled).toBe(true);
-    await choose('1');
+    await choose(1);
     expect(input(element).value).toBe('');
     expect(errorText(element)).toBe('');
     await type(element, 'ABC');
     expect(errorText(element)).toBe('');
     expect(submit.disabled).toBe(false);
-    await choose('0');
+    await choose(0);
     expect(input(element).value).toBe('invalid');
     expect(errorText(element)).toContain('erwarteten Format');
     expect(submit.disabled).toBe(true);
-    await choose('1');
+    await choose(1);
     expect(input(element).value).toBe('ABC');
     expect(errorText(element)).toBe('');
     expect(submit.disabled).toBe(false);
     element.setAttribute('model-url', 'ism/XC.json');
     await element.updateComplete;
-    await vi.waitFor(() => expect(element.shadowRoot!.querySelector('select')?.value).toBe(''));
+    await vi.waitFor(() =>
+      expect(element.shadowRoot!.querySelectorAll('input[type=radio]')).toHaveLength(2),
+    );
+    expect(element.shadowRoot!.querySelector('input[type=radio]:checked')).toBeNull();
     expect(element.shadowRoot!.querySelectorAll('input[type="text"]')).toHaveLength(0);
   });
 
@@ -428,17 +497,17 @@ describe('IsmPatientSearch', () => {
     });
     const element = await create();
     expect(element.shadowRoot!.querySelectorAll('input[type="text"]')).toHaveLength(1);
-    const selects = element.shadowRoot!.querySelectorAll('select');
-    selects[0].value = '0';
-    selects[0].dispatchEvent(new Event('change'));
+    const radios = element.shadowRoot!.querySelectorAll<HTMLInputElement>('input[type=radio]');
+    expect(radios[0].name).not.toBe(radios[1].name);
+    radios[0].click();
     await element.updateComplete;
-    expect(selects[1].value).toBe('');
+    expect(radios[1].checked).toBe(false);
     expect(element.shadowRoot!.querySelectorAll('input[type="text"]')).toHaveLength(2);
     await type(element, '123');
-    selects[1].value = '0';
-    selects[1].dispatchEvent(new Event('change'));
+    radios[1].click();
     await element.updateComplete;
     expect(element.shadowRoot!.querySelectorAll('input[type="text"]')).toHaveLength(3);
+    expect(radios[0].checked).toBe(true);
     expect(input(element).value).toBe('123');
     expect(errorText(element, 2)).toBe('');
   });

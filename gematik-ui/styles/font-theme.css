@@ -1,0 +1,10 @@
+/* Roboto font defaults. Bold uses the CSS bold weight (700). Maintained by hand. */
+:root, [data-font-theme="baseline"] {
+  --gem-font-theme-static-font-brand: "Roboto";
+  --gem-font-theme-static-font-plain: "Roboto";
+  --gem-font-theme-static-weight-regular: 400;
+  --gem-font-theme-static-weight-medium: 500;
+  --gem-font-theme-static-weight-bold: 700;
+  --gem-font-theme-tracking-none: 0px;
+  --gem-font-theme-tracking-small: 0.1px;
+}

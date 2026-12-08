@@ -20,54 +20,33 @@
  */
 
 import { css } from 'lit';
+import { designSystemStyles } from '../../design-system';
 
-export const ismStyles = css`
-  :host {
-    --ism-primary: var(--portal-primary, #000e52);
-    --ism-accent: var(--portal-accent, #00ef8b);
-    --ism-text: var(--portal-text, #17191c);
-    --ism-muted: var(--portal-muted, #505665);
-    --ism-surface: var(--portal-surface, #fff);
-    --ism-border: var(--portal-border, #8d96ad);
-    --ism-link: var(--portal-link, #24599b);
-    --ism-disabled: var(--portal-disabled, #d5e0ee);
-    --ism-error: var(--portal-error, #a51d2d);
-    color: var(--ism-text);
-    font-family: var(--portal-font, system-ui, sans-serif);
-    line-height: 1.5;
-  }
-  *,
-  *::before,
-  *::after {
-    box-sizing: border-box;
-  }
-  button {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.5rem;
-    min-height: 2.75rem;
-    padding: 0.5rem 1rem;
-    border: 1px solid var(--ism-primary);
-    border-radius: 999px;
-    background: var(--ism-surface);
-    color: var(--ism-primary);
-    font: inherit;
-    font-size: 0.875rem;
-    font-weight: 500;
-    cursor: pointer;
-  }
-  button:hover:not(:disabled) {
-    background: var(--portal-footer, #e9eef5);
-  }
-  button:focus-visible,
-  summary:focus-visible,
-  input:focus-visible,
-  select:focus-visible {
-    outline: 0.125rem solid var(--ism-primary);
-    outline-offset: 0.2rem;
-  }
-  [role='alert'] {
-    color: var(--ism-error);
-  }
-`;
+/**
+ * Gemeinsame Basis der ISM-Komponenten. Komponenten-CSS kommt aus dem Designsystem,
+ * Design Tokens werden aus dem Dokument-Theme in den Shadow DOM vererbt.
+ */
+export const ismStyles = [
+  designSystemStyles,
+  css`
+    :host {
+      color: var(--gem-m3-schemes-on-surface);
+      font-family: var(--gem-font-theme-static-font-plain), Arial, sans-serif;
+      font-size: var(--gem-typescale-static-body-large-size);
+      line-height: var(--gem-typescale-static-body-large-line-height);
+      letter-spacing: var(--gem-typescale-static-body-large-tracking);
+    }
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+    summary:focus-visible {
+      outline: 3px solid var(--gem-m3-schemes-primary);
+      outline-offset: 3px;
+    }
+    [role='alert'] {
+      color: var(--gem-m3-schemes-error);
+    }
+  `,
+];

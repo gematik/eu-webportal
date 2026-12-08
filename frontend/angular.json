@@ -36,6 +36,7 @@
               }
             ],
             "styles": [
+              "node_modules/gematik-ui-local/ui-light.css",
               "src/styles.scss"
             ]
           },
@@ -61,6 +62,7 @@
               "sourceMap": true
             },
             "internal": {
+              "outputPath": "dist/eu-webportal-internal",
               "optimization": false,
               "extractLicenses": false,
               "sourceMap": true,
@@ -81,6 +83,14 @@
                   "output": "flags"
                 }
               ]
+            },
+            "gematik-design": {
+              "outputPath": "dist/eu-webportal-gematik-design",
+              "styles": [
+                "node_modules/gematik-ui-local/ui-light.css",
+                "../gematik-ui/internal/theme-light.css",
+                "src/styles.scss"
+              ]
             }
           },
           "defaultConfiguration": "production"
@@ -95,7 +105,20 @@
               "buildTarget": "eu-webportal:build:development"
             },
             "internal": {
-              "buildTarget": "eu-webportal:build:internal"
+              "buildTarget": "eu-webportal:build:gematik-design,internal"
+            },
+            "gematik-design": {
+              "buildTarget": "eu-webportal:build:development,gematik-design"
+            },
+            "watermark-center": {
+              "define": {
+                "PORTAL_LOGO_PLACEMENT": "'watermark-center'"
+              }
+            },
+            "watermark-right": {
+              "define": {
+                "PORTAL_LOGO_PLACEMENT": "'watermark-right'"
+              }
             }
           },
           "defaultConfiguration": "development"

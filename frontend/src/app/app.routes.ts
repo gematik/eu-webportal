@@ -20,6 +20,7 @@
  */
 
 import { Routes } from '@angular/router';
+import { EXAMPLE_APPLICATION, exampleApplications } from './applications';
 
 export const routes: Routes = [
   {
@@ -43,4 +44,13 @@ export const routes: Routes = [
     title: 'Patientensuche | EU-Webportal',
     loadComponent: () => import('./ism/ism-page').then((module) => module.IsmPage),
   },
+  ...exampleApplications.map((application) => ({
+    path: application.route.slice(1),
+    title: `${application.name} | EU-Webportal`,
+    providers: [{ provide: EXAMPLE_APPLICATION, useValue: application }],
+    loadComponent: async () => {
+      const [host] = await Promise.all([import('./example-page'), application.load()]);
+      return host.ExamplePage;
+    },
+  })),
 ];

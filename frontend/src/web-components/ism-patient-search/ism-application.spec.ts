@@ -19,6 +19,8 @@
  * by gematik, find details in the "Readme" file.
  */
 
+import type { LitElement } from 'lit';
+import { designSystemStyles } from '../../design-system';
 import './ism-application';
 import type { IsmApplication } from './ism-application';
 import { countries } from './countries';
@@ -78,6 +80,20 @@ describe('IsmApplication', () => {
     expect(element.shadowRoot!.querySelector('section')?.getAttribute('aria-labelledby')).toBe(
       'ism-heading',
     );
+  });
+
+  it('should render country selection and back navigation with design system controls', async () => {
+    const element = await create();
+    const root = element.shadowRoot!;
+    const constructor = customElements.get('ism-application') as typeof LitElement;
+    expect(constructor.elementStyles).toContain(designSystemStyles);
+    expect(root.querySelector('#country-label')?.closest('.gem-field')).not.toBeNull();
+    expect(root.querySelector('summary')?.classList).toContain('gem-field-control');
+    expect(root.querySelector('details > ul')?.classList).toContain('gem-menu');
+    expect(root.querySelectorAll('li > button.gem-menu-item')).toHaveLength(26);
+    const back = root.querySelector('.back')!;
+    expect(back.classList).toContain('gem-button');
+    expect(back.getAttribute('data-variant')).toBe('outlined');
   });
 
   it('should emit cancellation for returning to the introduction', async () => {

@@ -34,7 +34,7 @@ pipeline {
         )
         string(
             name: 'GITHUB_PUBLISH_JOB',
-            defaultValue: 'NCPeH-eu_webportal-GitHub_publish',
+            defaultValue: 'NCPeH-poc_eu_webportal-GitHub_publish',
             description: 'Publisher job running publishToGitHub.jenkinsfile. Relative to this job folder or absolute with a leading slash'
         )
     }
@@ -72,7 +72,11 @@ for required_rule in \\
   'docs/workflows/spezifikationsluecken-ism.md' \\
   'docs/workflows/ism-antworten.md' \\
   'docs/meetings/' \\
-  '**/README.internal.md'
+  '**/README.internal.md' \\
+  'gematik-ui/internal/' \\
+  'tools/build_gematik_ui.py' \\
+  'tests/test_build_gematik_ui.py' \\
+  'docs/adr/ADR-0012-vorlaeufiges-gematik-m3-designsystem.md'
 do
   if ! grep -Fxq "$required_rule" .githubignore; then
     echo "Missing required export exclusion: $required_rule" >&2
